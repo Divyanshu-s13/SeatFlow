@@ -11,7 +11,6 @@ import com.divyanshu.quicktix.dto.response.UserResponse;
 import com.divyanshu.quicktix.entity.Role;
 import com.divyanshu.quicktix.exception.GlobalExceptionHandler;
 import com.divyanshu.quicktix.service.AuthService;
-import com.divyanshu.quicktix.service.RateLimiterService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import jakarta.servlet.http.Cookie;
@@ -42,9 +41,6 @@ class AuthControllerTest {
 
     @Mock
     private AuthService authService;
-
-    @Mock
-    private RateLimiterService rateLimiterService;
 
     @InjectMocks
     private AuthController authController;
