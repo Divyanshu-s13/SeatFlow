@@ -1,0 +1,67 @@
+name: seatflow
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: seatflow
+      POSTGRES_USER: seatflow
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U seatflow -d seatflow]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: &logging
+      driver: json-file
+      options: {max-size: 10m, max-file: '3'}
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: [redis-server, --maxmemory, 128mb, --maxmemory-policy, allkeys-lru]
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *logging
+
+  backend:
+    build: ../../server
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/seatflow?options=-c%20timezone%3DUTC
+      DB_USERNAME: seatflow
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      JWT_COOKIE_SECURE: 'true'
+      JWT_COOKIE_SAME_SITE: Lax
+      CORS_ALLOWED_ORIGINS: ${APP_ORIGIN:?Set APP_ORIGIN}
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      APP_SEED_PASSWORD: ${SEED_PASSWORD:?Set SEED_PASSWORD}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=50.0 -XX:+ExitOnOutOfMemoryError
+    mem_limit: 1536m
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    logging: *logging
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/aws/web.Dockerfile
+    restart: unless-stopped
+    environment:
+      ORIGIN_TOKEN: ${ORIGIN_TOKEN:?Set ORIGIN_TOKEN}
+    ports: ['80:80']
+    depends_on: [backend]
+    logging: *logging
+
+volumes:
+  postgres_data:

@@ -8,6 +8,7 @@ import com.divyanshu.quicktix.entity.*;
 import com.divyanshu.quicktix.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -39,6 +40,9 @@ public class DataInitializer implements CommandLineRunner {
     private final BookingRepository bookingRepository;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${app.seed.password:password123}")
+    private String seedPassword;
+
 
 
     @Override
@@ -52,7 +56,7 @@ public class DataInitializer implements CommandLineRunner {
         log.info("Seeding QuickTix demo users, venues, and events...");
 
         // 1. Seed Demo Users (Password: password123)
-        String defaultPasswordHash = passwordEncoder.encode("password123");
+        String defaultPasswordHash = passwordEncoder.encode(seedPassword);
 
         User admin = User.builder()
                 .name("Alex (Admin)")
