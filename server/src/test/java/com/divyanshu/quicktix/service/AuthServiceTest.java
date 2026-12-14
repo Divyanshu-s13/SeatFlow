@@ -126,6 +126,18 @@ class AuthServiceTest {
         verify(passwordEncoder, never()).encode(any());
     }
 
+    @Test
+    @DisplayName("Public registration cannot create an administrator")
+    void register_WhenAdminRoleRequested_ShouldRejectBeforePersistence() {
+        RegisterRequest request = new RegisterRequest("Untrusted User", "new@example.com", "password123", Role.ADMIN);
+
+        assertThatThrownBy(() -> authService.register(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessageContaining("Administrator accounts cannot be created");
+
+        verifyNoInteractions(userRepository, passwordEncoder, refreshTokenRepository, jwtUtil);
+    }
+
 
 
 

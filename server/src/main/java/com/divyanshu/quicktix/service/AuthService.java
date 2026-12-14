@@ -49,6 +49,10 @@ public class AuthService {
     @Transactional
     public UserResponse register(RegisterRequest request) {
 
+        if (request.role() == Role.ADMIN) {
+            throw new BadRequestException("Administrator accounts cannot be created through public registration.");
+        }
+
         String normalizedEmail = request
                 .email()
                 .trim()

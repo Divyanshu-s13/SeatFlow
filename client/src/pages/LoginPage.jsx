@@ -50,12 +50,12 @@ export default function LoginPage() {
         <div style={{ textAlign: 'center', marginBottom: '22px' }}>
           <h1 style={{ fontSize: '20px', fontWeight: 700 }}>Sign In</h1>
           <p style={{ color: 'var(--text-muted)', fontSize: '13px', marginTop: '4px' }}>
-            Access your QuickTix account or use a test profile below.
+            Access your SeatFlow account.
           </p>
         </div>
 
         {/* Demo Login Quick-Select */}
-        <div style={{ background: 'var(--bg)', border: '1px solid var(--panel-border)', borderRadius: 'var(--radius-sm)', padding: '12px', marginBottom: '20px' }}>
+        {import.meta.env.VITE_ENABLE_DEMO_LOGIN !== 'false' && <div style={{ background: 'var(--bg)', border: '1px solid var(--panel-border)', borderRadius: 'var(--radius-sm)', padding: '12px', marginBottom: '20px' }}>
           <div style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-dim)', textTransform: 'uppercase', fontFamily: 'var(--font-mono)', marginBottom: '8px' }}>
             Pre-seeded Evaluation Profiles:
           </div>
@@ -86,7 +86,7 @@ export default function LoginPage() {
               Admin
             </button>
           </div>
-        </div>
+        </div>}
 
         {error && (
           <div style={{ background: 'var(--danger-dim)', border: '1px solid var(--danger)', borderRadius: 'var(--radius-sm)', padding: '10px 12px', marginBottom: '16px', color: '#f87171', fontSize: '13px' }}>

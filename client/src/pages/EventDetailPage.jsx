@@ -27,7 +27,7 @@ export default function EventDetailPage() {
     const wsProtocol = isHttps ? 'wss:' : 'ws:';
     const brokerURL =
       import.meta.env.VITE_WS_URL ||
-      `${wsProtocol}//${window.location.hostname}:8080/ws`;
+      `${wsProtocol}//${window.location.host}/ws`;
 
     const stompClient = new Client({
       brokerURL,
